@@ -85,6 +85,11 @@ app.get('/', (req, res) => {
   res.render('home');
 });
 
+/** בדיקת בריאות עבור סביבת הפריסה (Railway healthcheck). */
+app.get('/healthz', (req, res) => {
+  res.type('text/plain').send('ok');
+});
+
 app.get('/login', (req, res) => {
   res.render('login', { error: null, value: '' });
 });
@@ -363,8 +368,22 @@ if (require.main === module) {
   } catch (err) {
     console.error('\n⚠️  בעיה בקובץ config/areas.json:\n' + err.message + '\n');
   }
-  app.listen(PORT, () => {
-    console.log(`מערכת חשבון נפש פועלת: http://localhost:${PORT}`);
+
+  console.log(`נתוני התלמידים נשמרים ב: ${store.DATA_DIR}`);
+
+  // בענן מערכת הקבצים של המכולה נמחקת בכל דיפלוי. אם לא הוגדר DATA_DIR
+  // שמצביע על דיסק קבוע, כל נתוני התלמידים יימחקו בעדכון הבא.
+  const inCloud = Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_SERVICE_ID);
+  if (inCloud && !store.isExplicitDataDir()) {
+    console.error(
+      '\n⚠️  אזהרה: לא הוגדר DATA_DIR.\n' +
+      '   בפריסה בענן הנתונים נשמרים כרגע על אחסון זמני וימחקו בדיפלוי הבא.\n' +
+      '   יש לחבר Volume לשירות ולהגדיר DATA_DIR לנתיב שאליו הוא מחובר (למשל /data/students).\n'
+    );
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`מערכת חשבון נפש פועלת על פורט ${PORT}`);
   });
 }
 

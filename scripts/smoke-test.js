@@ -14,7 +14,8 @@ const path = require('path');
 
 const app = require('../server');
 const { loadAreas } = require('../src/config');
-const { normalizeCode, generateCode } = require('../src/code');
+const { normalizeCode } = require('../src/code');
+const store = require('../src/store');
 
 const cfg = loadAreas();
 let passed = 0;
@@ -187,9 +188,8 @@ async function run() {
     ok('תחומים שכבר הפכו למשימה אינם חוזרים ברשימת "זקוקים לחיזוק"');
 
     /* ---------------- אימות המבנה שנשמר בקובץ התלמיד ---------------- */
-    const saved = JSON.parse(
-      fs.readFileSync(path.join(__dirname, '..', 'data', 'students', `${code}.json`), 'utf8')
-    );
+    // נקרא דרך store.DATA_DIR כדי שהבדיקה תעבוד גם כשהנתונים מופנים לדיסק חיצוני (DATA_DIR)
+    const saved = JSON.parse(fs.readFileSync(path.join(store.DATA_DIR, `${code}.json`), 'utf8'));
     assert.strictEqual(saved.cycles.length, 2);
     assert.deepStrictEqual(saved.cycles[0].focus, firstFocus);
     assert.deepStrictEqual(saved.cycles[1].focus, secondFocus);
@@ -223,7 +223,7 @@ async function run() {
     ok('כתובת לא קיימת מחזירה דף 404');
 
     /* ------------------------ ניקוי ------------------------ */
-    fs.unlinkSync(path.join(__dirname, '..', 'data', 'students', `${code}.json`));
+    fs.unlinkSync(path.join(store.DATA_DIR, `${code}.json`));
 
     console.log(`\n✔ כל ${passed} הבדיקות עברו בהצלחה\n`);
   } finally {

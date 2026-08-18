@@ -4,10 +4,23 @@ const fs = require('fs');
 const path = require('path');
 const { generateCode } = require('./code');
 
-const DATA_DIR = path.join(__dirname, '..', 'data', 'students');
+/**
+ * מיקום קבצי התלמידים.
+ * בפריסה בענן (למשל Railway) מערכת הקבצים של המכולה נמחקת בכל דיפלוי,
+ * ולכן יש להצביע כאן על נתיב של דיסק קבוע (Volume) דרך משתנה הסביבה DATA_DIR.
+ * בפיתוח מקומי ברירת המחדל היא data/students בתוך הפרויקט.
+ */
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.join(__dirname, '..', 'data', 'students');
 
 function ensureDir() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+/** האם הנתונים נשמרים בנתיב קבוע שהוגדר במפורש (ולא בברירת המחדל המקומית). */
+function isExplicitDataDir() {
+  return Boolean(process.env.DATA_DIR);
 }
 
 function fileFor(code) {
@@ -74,4 +87,4 @@ function listStudents() {
     .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
 }
 
-module.exports = { read, write, exists, createStudent, listStudents, DATA_DIR };
+module.exports = { read, write, exists, createStudent, listStudents, DATA_DIR, isExplicitDataDir };

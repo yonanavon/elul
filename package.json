@@ -9,7 +9,8 @@
     "dev": "node --watch server.js",
     "check-areas": "node scripts/check-areas.js",
     "test": "node scripts/smoke-test.js",
-    "students": "node scripts/students.js"
+    "students": "node scripts/students.js",
+    "export": "node scripts/export.js"
   },
   "engines": {
     "node": ">=18"
