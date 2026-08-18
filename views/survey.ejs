@@ -1,0 +1,69 @@
+<%- include('partials/head', { pageTitle: 'שאלון', meta }) %>
+<%- include('partials/header', { meta }) %>
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>שאלון חשבון נפש</h1>
+    <p class="lead"><%= cfg.scale.question %></p>
+    <p class="hint">
+      אין תשובות נכונות או לא נכונות – רק תשובות כנות. סמנו לפי מה שקורה בפועל בחודש האחרון.
+      <% if (student) { %><br>מילוי מחדש עבור הקוד <code class="sample-code"><%= student.code %></code>.<% } %>
+    </p>
+  </div>
+
+  <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+
+  <form method="post" action="<%= student ? '/survey/' + student.code : '/survey' %>" class="survey-form" id="surveyForm">
+
+    <% if (!student) { %>
+      <div class="card name-card">
+        <label for="name">שם (לא חובה – מופיע רק על הדף המודפס שלכם)</label>
+        <input id="name" name="name" maxlength="60" placeholder="השם שלי">
+      </div>
+    <% } %>
+
+    <div class="scale-legend card">
+      <strong>סולם הסימון:</strong>
+      <ul>
+        <% cfg.scale.levels.forEach(function (lvl) { %>
+          <li><span class="pill pill-<%= lvl.value %>"><%= lvl.value %></span> <%= lvl.label %></li>
+        <% }); %>
+      </ul>
+    </div>
+
+    <% cfg.categories.forEach(function (cat) { %>
+      <section class="category">
+        <h2><span class="cat-icon"><%= cat.icon || '' %></span><%= cat.title %></h2>
+
+        <% cat.areas.forEach(function (area) { %>
+          <% const isMissing = missing.indexOf(area.id) !== -1; %>
+          <div class="question <%= isMissing ? 'question-missing' : '' %>" data-question>
+            <div class="question-text">
+              <span class="q-title"><%= area.statement || area.title %></span>
+              <span class="q-sub"><%= area.title %></span>
+            </div>
+            <div class="scale" role="radiogroup" aria-label="<%= area.statement || area.title %>">
+              <% cfg.scale.levels.forEach(function (lvl) { %>
+                <label class="scale-option">
+                  <input type="radio" name="area_<%= area.id %>" value="<%= lvl.value %>"
+                         <%= String(existing[area.id]) === String(lvl.value) ? 'checked' : '' %>>
+                  <span class="scale-box" title="<%= lvl.label %>">
+                    <span class="scale-num"><%= lvl.short || lvl.value %></span>
+                    <span class="scale-label"><%= lvl.label %></span>
+                  </span>
+                </label>
+              <% }); %>
+            </div>
+          </div>
+        <% }); %>
+      </section>
+    <% }); %>
+
+    <div class="sticky-bar">
+      <span class="progress-text"><span id="answered">0</span> מתוך <%= cfg.areaCount %> משפטים סומנו</span>
+      <button class="btn" type="submit">לתמונת המצב שלי</button>
+    </div>
+  </form>
+</main>
+<script src="/survey.js"></script>
+<%- include('partials/footer', { meta }) %>

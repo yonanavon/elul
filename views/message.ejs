@@ -1,0 +1,14 @@
+<%- include('partials/head', { pageTitle: title, meta }) %>
+<%- include('partials/header', { meta }) %>
+<main class="wrap narrow">
+  <div class="card">
+    <h1><%= title %></h1>
+    <p class="lead"><%= body %></p>
+    <div class="actions">
+      <% links.forEach(function (l, i) { %>
+        <a class="btn <%= i === 0 ? '' : 'btn-ghost' %>" href="<%= l.href %>"><%= l.text %></a>
+      <% }); %>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer', { meta }) %>

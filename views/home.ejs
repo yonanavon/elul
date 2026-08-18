@@ -1,0 +1,42 @@
+<%- include('partials/head', { pageTitle: '', meta }) %>
+<%- include('partials/header', { meta }) %>
+<main class="wrap">
+
+  <section class="hero">
+    <h1><%= meta.title || 'חשבון נפש לחודש אלול' %></h1>
+    <% if (meta.subtitle) { %><p class="lead"><%= meta.subtitle %></p><% } %>
+    <p class="hero-note">
+      עוברים על <%= cfg.areaCount %> משפטים קצרים, מקבלים תמונה אישית של התחומים שדורשים חיזוק,
+      בוחרים <%= cfg.settings.focusCount %> משימות לחודש הקרוב – ומקבלים דף אישי להדפסה עם קוד אישי.
+    </p>
+  </section>
+
+  <div class="choice-grid">
+    <a class="choice" href="/survey">
+      <span class="choice-icon">📝</span>
+      <h2>מתחילים בפעם הראשונה</h2>
+      <p>ממלאים את השאלון, מקבלים קוד אישי ודף להדפסה עם המשימות שלכם.</p>
+      <span class="btn">להתחלת השאלון</span>
+    </a>
+
+    <a class="choice" href="/login">
+      <span class="choice-icon">🔑</span>
+      <h2>כניסה חודשית עם קוד</h2>
+      <p>מדווחים כמה השתפרתם במשימות של החודש שעבר, ובוחרים <%= cfg.settings.focusCount %> משימות חדשות.</p>
+      <span class="btn btn-ghost">יש לי קוד</span>
+    </a>
+  </div>
+
+  <section class="steps">
+    <h2>איך זה עובד</h2>
+    <ol>
+      <li><strong>שאלון.</strong> מסמנים לגבי כל משפט עד כמה הוא נכון לגביכם בחודש האחרון.</li>
+      <li><strong>תמונת מצב.</strong> המערכת מציגה את התחומים החזקים ואת אלה שדורשים חיזוק.</li>
+      <li><strong>בחירה.</strong> בוחרים <%= cfg.settings.focusCount %> משימות להתמקד בהן החודש.</li>
+      <li><strong>דף אישי.</strong> מדפיסים דף עם הקוד האישי והמשימות, ותולים במקום גלוי.</li>
+      <li><strong>פעם בחודש.</strong> נכנסים עם הקוד, מדווחים על ההתקדמות ובוחרים משימות חדשות.</li>
+    </ol>
+  </section>
+
+</main>
+<%- include('partials/footer', { meta }) %>

@@ -1,0 +1,117 @@
+<%- include('partials/head', { pageTitle: 'הדף האישי שלי', meta }) %>
+<%- include('partials/header', { meta }) %>
+
+<div class="wrap no-print card-actions">
+  <div class="alert alert-good">
+    <strong>הדף שלכם מוכן.</strong>
+    שמרו את הקוד האישי – איתו נכנסים בכל חודש. אפשר להדפיס את הדף או לשמור אותו כקובץ PDF.
+  </div>
+  <div class="actions">
+    <button class="btn" onclick="window.print()">הדפסה / שמירה כ‑PDF</button>
+    <a class="btn btn-ghost" href="/">לדף הבית</a>
+  </div>
+  <p class="hint">
+    בחלון ההדפסה בוחרים ביעד <strong>"שמירה כ‑PDF"</strong> (Save as PDF) כדי לקבל קובץ להורדה.
+  </p>
+</div>
+
+<main class="sheet" id="sheet">
+
+  <header class="sheet-head">
+    <div class="sheet-title">
+      <h1><%= meta.title || 'חשבון נפש' %></h1>
+      <% if (meta.subtitle) { %><p><%= meta.subtitle %></p><% } %>
+      <p class="sheet-meta">
+        <% if (student.name) { %><strong><%= student.name %></strong> · <% } %>
+        חודש <%= plan.cycle.label %> · מחזור <%= plan.cycle.index %>
+      </p>
+    </div>
+    <div class="code-box">
+      <span class="code-box-label">הקוד האישי שלי</span>
+      <span class="code-box-code"><%= student.code %></span>
+      <span class="code-box-note">בכניסה החודשית הבאה מקלידים את הקוד הזה</span>
+    </div>
+  </header>
+
+  <section class="sheet-section">
+    <h2 class="sec-title sec-new">המשימות שלי לחודש <%= plan.cycle.label %></h2>
+    <ol class="task-list">
+      <% plan.newTasks.forEach(function (t) { %>
+        <li class="task">
+          <div class="task-main">
+            <span class="task-title"><%= t.area.title %></span>
+            <span class="task-statement"><%= t.area.statement %></span>
+            <% if (t.area.tip) { %><span class="task-tip">💡 <%= t.area.tip %></span><% } %>
+            <% if (t.repeated) { %><span class="task-flag">משימה שחוזרת מחודש קודם</span><% } %>
+          </div>
+          <div class="tracker" aria-hidden="true">
+            <span class="tracker-label">מעקב יומי</span>
+            <div class="tracker-boxes">
+              <% for (let d = 1; d <= 30; d++) { %><span class="tbox"><%= d %></span><% } %>
+            </div>
+          </div>
+        </li>
+      <% }); %>
+    </ol>
+  </section>
+
+  <% if (plan.keepImproving.length) { %>
+    <section class="sheet-section">
+      <h2 class="sec-title sec-improve">להמשיך לשפר – מהחודשים הקודמים</h2>
+      <ul class="mini-list">
+        <% plan.keepImproving.forEach(function (item) { %>
+          <li>
+            <span class="mini-title"><%= item.area.title %></span>
+            <span class="mini-sub"><%= item.area.statement %></span>
+            <span class="mini-tag tag-warn">דיווח אחרון: <%= item.label %></span>
+          </li>
+        <% }); %>
+      </ul>
+    </section>
+  <% } %>
+
+  <% if (plan.maintain.length) { %>
+    <section class="sheet-section">
+      <h2 class="sec-title sec-keep">לשמר – מה שכבר הצלחתי</h2>
+      <ul class="mini-list">
+        <% plan.maintain.forEach(function (item) { %>
+          <li>
+            <span class="mini-title"><%= item.area.title %></span>
+            <span class="mini-sub"><%= item.area.statement %></span>
+            <span class="mini-tag tag-good"><%= item.label %></span>
+          </li>
+        <% }); %>
+      </ul>
+    </section>
+  <% } %>
+
+  <% if (needsImprovement.length) { %>
+    <section class="sheet-section avoid-break">
+      <h2 class="sec-title sec-list">התחומים שסימנתי כזקוקים לחיזוק</h2>
+      <p class="sec-note">הרשימה נשמרת עבורכם – ממנה אפשר לבחור משימות בחודשים הבאים.</p>
+      <ul class="chip-list">
+        <% needsImprovement.forEach(function (s) { %>
+          <li class="chip chip-<%= s.score %>"><%= s.area.title %> <em><%= s.area.categoryTitle %></em></li>
+        <% }); %>
+      </ul>
+    </section>
+  <% } %>
+
+  <% if (strengths.length) { %>
+    <section class="sheet-section avoid-break">
+      <h2 class="sec-title sec-strength">החוזקות שלי</h2>
+      <ul class="chip-list">
+        <% strengths.forEach(function (a) { %><li class="chip chip-good"><%= a.title %></li><% }); %>
+      </ul>
+    </section>
+  <% } %>
+
+  <footer class="sheet-foot">
+    <span><%= meta.footerNote || '' %></span>
+    <span><%= meta.institution || '' %><%= meta.teacherName ? ' · ' + meta.teacherName : '' %></span>
+    <span class="sheet-code">קוד אישי: <%= student.code %></span>
+  </footer>
+</main>
+
+<% if (autoPrint) { %><script>window.addEventListener('load', function () { window.print(); });</script><% } %>
+<%- include('partials/footer', { meta }) %>

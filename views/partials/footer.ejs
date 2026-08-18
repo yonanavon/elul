@@ -1,0 +1,7 @@
+<footer class="site-footer no-print">
+  <% if (meta && meta.institution) { %><span><%= meta.institution %></span><% } %>
+  <% if (meta && meta.teacherName) { %><span><%= meta.teacherName %></span><% } %>
+  <span><%= (meta && meta.footerNote) || '' %></span>
+</footer>
+</body>
+</html>

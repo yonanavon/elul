@@ -1,0 +1,66 @@
+<%- include('partials/head', { pageTitle: 'דיווח חודשי', meta }) %>
+<%- include('partials/header', { meta }) %>
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>איך היה החודש?</h1>
+    <p class="lead"><%= cfg.improvementScale.question %></p>
+    <p class="hint">
+      שלום<%= student.name ? ' ' + student.name : '' %>, אלו המשימות שבחרתם בחודש
+      <%= lastCycle ? lastCycle.label : '' %>. דווחו בכנות – זו כל המטרה.
+    </p>
+  </div>
+
+  <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+
+  <form method="post" action="/checkin/<%= student.code %>" id="checkinForm">
+
+    <div class="scale-legend card">
+      <strong>סולם הדיווח:</strong>
+      <ul>
+        <% cfg.improvementScale.levels.forEach(function (lvl) { %>
+          <li><span class="pill pill-<%= lvl.value %>"><%= lvl.value %></span> <%= lvl.label %></li>
+        <% }); %>
+      </ul>
+    </div>
+
+    <% tasks.forEach(function (area) { %>
+      <div class="question question-task" data-question>
+        <div class="question-text">
+          <span class="q-title"><%= area.title %></span>
+          <span class="q-sub"><%= area.categoryIcon %> <%= area.categoryTitle %> · <%= area.statement %></span>
+        </div>
+        <div class="scale" role="radiogroup" aria-label="<%= area.title %>">
+          <% cfg.improvementScale.levels.forEach(function (lvl) { %>
+            <label class="scale-option">
+              <input type="radio" name="progress_<%= area.id %>" value="<%= lvl.value %>"
+                     <%= String(existing[area.id]) === String(lvl.value) ? 'checked' : '' %>>
+              <span class="scale-box" title="<%= lvl.label %>">
+                <span class="scale-num"><%= lvl.short || lvl.value %></span>
+                <span class="scale-label"><%= lvl.label %></span>
+              </span>
+            </label>
+          <% }); %>
+        </div>
+      </div>
+    <% }); %>
+
+    <% if (plan.keepImproving.length) { %>
+      <details class="card details-block">
+        <summary>משימות מחודשים קודמים שעדיין בעבודה (<%= plan.keepImproving.length %>)</summary>
+        <ul class="plain-list">
+          <% plan.keepImproving.forEach(function (item) { %>
+            <li><strong><%= item.area.title %></strong> – <%= item.label %></li>
+          <% }); %>
+        </ul>
+      </details>
+    <% } %>
+
+    <div class="sticky-bar">
+      <span class="progress-text"><span id="answered">0</span> מתוך <%= tasks.length %> משימות דווחו</span>
+      <button class="btn" type="submit">לבחירת המשימות של החודש</button>
+    </div>
+  </form>
+</main>
+<script src="/survey.js"></script>
+<%- include('partials/footer', { meta }) %>

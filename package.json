@@ -1,0 +1,23 @@
+{
+  "name": "cheshbon-nefesh-elul",
+  "version": "1.0.0",
+  "description": "מערכת חשבון נפש לחודש אלול – שאלון אישי, בחירת תחומי התמקדות, קוד אישי ודף להדפסה",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check-areas": "node scripts/check-areas.js",
+    "test": "node scripts/smoke-test.js",
+    "students": "node scripts/students.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  },
+  "license": "MIT",
+  "private": true
+}

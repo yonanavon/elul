@@ -1,0 +1,122 @@
+<%- include('partials/head', { pageTitle: 'התמונה שלי', meta }) %>
+<%- include('partials/header', { meta }) %>
+<main class="wrap">
+
+  <div class="page-head">
+    <h1><%= isFirst ? 'התמונה שלי' : 'בחירת משימות לחודש ' + (cycle ? cycle.label : '') %></h1>
+    <p class="lead">
+      <% if (isFirst) { %>
+        כך נראה חשבון הנפש שלכם כרגע. עכשיו בוחרים <%= cfg.settings.focusCount %> משימות להתמקד בהן החודש.
+      <% } else { %>
+        בחרו <%= cfg.settings.focusCount %> משימות חדשות. המשימות מהחודשים הקודמים ימשיכו להופיע בדף האישי שלכם.
+      <% } %>
+    </p>
+  </div>
+
+  <% if (hasRatings) { %>
+    <% const needCount = byCategory.reduce(function (n, c) { return n + c.areas.filter(function (a) { return a.needsWork; }).length; }, 0); %>
+
+    <section class="summary-grid">
+      <div class="stat">
+        <span class="stat-num"><%= needCount %></span>
+        <span class="stat-label">תחומים לחיזוק</span>
+      </div>
+      <div class="stat stat-good">
+        <span class="stat-num"><%= strengths.length %></span>
+        <span class="stat-label">תחומים חזקים</span>
+      </div>
+      <div class="stat stat-neutral">
+        <span class="stat-num"><%= cfg.settings.focusCount %></span>
+        <span class="stat-label">משימות לבחירה</span>
+      </div>
+    </section>
+
+    <details class="card details-block" <%= isFirst ? 'open' : '' %>>
+      <summary>התמונה המלאה לפי תחומים</summary>
+      <div class="cat-summary">
+        <% byCategory.forEach(function (row) { %>
+          <div class="cat-row">
+            <div class="cat-row-head">
+              <span><%= row.category.icon || '' %> <%= row.category.title %></span>
+              <span class="cat-avg"><%= row.average.toFixed(1) %></span>
+            </div>
+            <div class="bar"><div class="bar-fill" style="width: <%= Math.round((row.average / Math.max.apply(null, cfg.scale.levels.map(function (l) { return l.value; }))) * 100) %>%"></div></div>
+            <ul class="cat-areas">
+              <% row.areas.forEach(function (a) { %>
+                <li class="<%= a.needsWork ? 'needs' : 'ok' %>">
+                  <span class="dot"></span><%= a.area.title %>
+                  <em><%= a.label %></em>
+                </li>
+              <% }); %>
+            </ul>
+          </div>
+        <% }); %>
+      </div>
+    </details>
+  <% } %>
+
+  <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+
+  <form method="post" action="/focus/<%= student.code %>" id="focusForm" data-max="<%= cfg.settings.focusCount %>">
+
+    <% if (suggestions.length) { %>
+      <section class="pick-section">
+        <h2>מומלץ להתמקד בהם</h2>
+        <p class="hint">אלו התחומים שסימנתם כזקוקים לחיזוק, מהחלש ביותר ומעלה.</p>
+        <div class="pick-list">
+          <% suggestions.forEach(function (s) { %>
+            <label class="pick <%= selected.indexOf(s.area.id) !== -1 ? 'picked' : '' %>">
+              <input type="checkbox" name="focus" value="<%= s.area.id %>"
+                     <%= selected.indexOf(s.area.id) !== -1 ? 'checked' : '' %>>
+              <span class="pick-body">
+                <span class="pick-title"><%= s.area.title %></span>
+                <span class="pick-sub"><%= s.area.categoryIcon %> <%= s.area.categoryTitle %> · <%= s.area.statement %></span>
+                <% if (s.area.tip) { %><span class="pick-tip">💡 <%= s.area.tip %></span><% } %>
+              </span>
+              <span class="pick-score" title="הסימון שלי בשאלון"><%= s.score %></span>
+            </label>
+          <% }); %>
+        </div>
+      </section>
+    <% } else if (hasRatings) { %>
+      <p class="alert alert-good">כל הכבוד – לא סימנתם תחומים חדשים שדורשים חיזוק. בחרו מהרשימה המלאה תחומים שתרצו להעמיק בהם.</p>
+    <% } %>
+
+    <section class="pick-section">
+      <h2>כל התחומים</h2>
+      <p class="hint">
+        אפשר לבחור כל תחום, גם אם אינו ברשימת ההמלצות.
+        <% if (!isFirst) { %>
+          רוצים לעדכן את התמונה? <a href="/survey/<%= student.code %>">מלאו את השאלון מחדש</a>.
+        <% } %>
+      </p>
+
+      <% cfg.categories.forEach(function (cat) { %>
+        <details class="cat-picker">
+          <summary><%= cat.icon || '' %> <%= cat.title %> <span class="count"><%= cat.areas.length %></span></summary>
+          <div class="pick-list">
+            <% cat.areas.forEach(function (a) { %>
+              <% const done = previouslyChosen.has(a.id); %>
+              <label class="pick pick-compact <%= selected.indexOf(a.id) !== -1 ? 'picked' : '' %>">
+                <input type="checkbox" name="focus" value="<%= a.id %>"
+                       <%= selected.indexOf(a.id) !== -1 ? 'checked' : '' %>>
+                <span class="pick-body">
+                  <span class="pick-title"><%= a.title %></span>
+                  <span class="pick-sub"><%= a.statement || a.title %></span>
+                </span>
+                <% if (done) { %><span class="badge">נבחר בעבר</span><% } %>
+              </label>
+            <% }); %>
+          </div>
+        </details>
+      <% }); %>
+    </section>
+
+    <div class="sticky-bar">
+      <span class="progress-text">נבחרו <span id="pickCount">0</span> מתוך <%= cfg.settings.focusCount %></span>
+      <button class="btn" type="submit" id="focusSubmit">שמירה וקבלת הדף האישי</button>
+    </div>
+  </form>
+</main>
+<script src="/focus.js"></script>
+<%- include('partials/footer', { meta }) %>

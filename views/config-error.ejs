@@ -1,0 +1,11 @@
+<%- include('partials/head', { pageTitle: 'שגיאה בקובץ התחומים', meta: {} }) %>
+<main class="wrap narrow">
+  <div class="card danger">
+    <h1>יש בעיה בקובץ התחומים</h1>
+    <p class="lead">המערכת לא הצליחה לטעון את <code>config/areas.json</code>:</p>
+    <pre class="error-box"><%= message %></pre>
+    <p>תקנו את הקובץ ורעננו את הדף. לבדיקה מהירה מהטרמינל: <code>npm run check-areas</code></p>
+  </div>
+</main>
+</body>
+</html>

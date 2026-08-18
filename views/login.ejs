@@ -1,0 +1,21 @@
+<%- include('partials/head', { pageTitle: 'כניסה עם קוד', meta }) %>
+<%- include('partials/header', { meta }) %>
+<main class="wrap narrow">
+  <div class="card">
+    <h1>כניסה עם קוד אישי</h1>
+    <p class="lead">הקוד מופיע בראש הדף האישי שהדפסתם, למשל <code class="sample-code">FR5-D4G</code>.</p>
+
+    <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+
+    <form method="post" action="/login" class="code-form">
+      <label for="code">הקוד שלי</label>
+      <input id="code" name="code" class="code-input" value="<%= value %>"
+             autocomplete="off" autocapitalize="characters" spellcheck="false"
+             inputmode="text" dir="ltr" placeholder="FR5-D4G" required>
+      <button class="btn" type="submit">כניסה</button>
+    </form>
+
+    <p class="hint">אבד לכם הקוד? פנו למורה – הוא יכול לאתר אותו, או שתתחילו <a href="/survey">חשבון נפש חדש</a>.</p>
+  </div>
+</main>
+<%- include('partials/footer', { meta }) %>
