@@ -212,6 +212,7 @@ railway ssh -- npm run export > backup-$(date +%F).json
 
 ```
 config/areas.json     ← רשימת התחומים וההגדרות (הקובץ לעריכה)
+config/areas.backup.json ← עותק שמור של רשימת התחומים לפני העדכון האחרון
 server.js             ← השרת והמסלולים
 src/config.js         ← טעינה ובדיקת תקינות של קובץ התחומים
 src/store.js          ← שמירת התלמידים בקבצי JSON
