@@ -1,4 +1,6 @@
-<%- include('partials/head', { pageTitle: 'הדף האישי שלי', meta }) %>
+<%# כותרת המסמך היא הקוד האישי בלבד, כדי ששמירה כ-PDF תציע אותו כשם הקובץ %>
+<%# וכך דפים של תלמידים שונים לא ידרסו זה את זה באותה תיקייה. %>
+<%- include('partials/head', { documentTitle: student.code, meta }) %>
 <%- include('partials/header', { meta }) %>
 
 <div class="wrap no-print card-actions">
@@ -12,6 +14,8 @@
   </div>
   <p class="hint">
     בחלון ההדפסה בוחרים ביעד <strong>"שמירה כ‑PDF"</strong> (Save as PDF) כדי לקבל קובץ להורדה.
+    הקובץ יוצע לשמירה בשם הקוד האישי שלכם – <strong><%= student.code %></strong> – כך שהוא לא ידרוס
+    קובץ של תלמיד אחר באותה תיקייה.
   </p>
 </div>
 
